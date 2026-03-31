@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMart TPS POS System</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #166534;
+      --accent-2: #15803d;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1, h2, h3 { margin: 0 0 12px; }
+    .subtitle { color: var(--muted); margin-bottom: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: 700;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      padding: 10px 8px;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 20px;
+      font-weight: 600;
+    }
+    .success { color: var(--accent); }
+    .error { color: var(--danger); }
+    .warning { color: var(--warn); }
+    .small { font-size: 12px; color: var(--muted); }
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #ecfdf5;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .footer-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    @media (max-width: 920px) {
+      .grid, .row, .row-3, .summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="pill">Transaction Processing System + MIS</div>
+    <h1>SmartMart POS and Daily Productivity Dashboard</h1>
+    <p class="subtitle">Capture transactions, commit them to Google Sheets, and render daily MIS reports in real time.</p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>POS Transaction Entry</h2>
+        <p class="small">Choose an item, enter quantity, cashier, and submit the sale.</p>
+
+        <div class="row">
+          <div>
+            <label for="cashier">Cashier / Staff Name</label>
+            <input id="cashier" placeholder="e.g. Alicia Smith" />
+          </div>
+          <div>
+            <label for="transactionNo">Transaction Number</label>
+            <input id="transactionNo" readonly />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="itemSelect">Select Item</label>
+          <select id="itemSelect"></select>
+        </div>
+
+        <div class="row-3" style="margin-top:14px;">
+          <div>
+            <label for="itemCode">Item Code</label>
+            <input id="itemCode" readonly />
+          </div>
+          <div>
+            <label for="itemNumber">Item Number</label>
+            <input id="itemNumber" readonly />
+          </div>
+          <div>
+            <label for="price">Unit Price</label>
+            <input id="price" readonly />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="description">Description</label>
+          <input id="description" readonly />
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <div>
+            <label for="quantity">Quantity</label>
+            <input id="quantity" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label for="total">Total Price</label>
+            <input id="total" readonly />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <div>
+            <label for="date">Date</label>
+            <input id="date" readonly />
+          </div>
+          <div>
+            <label for="time">Time</label>
+            <input id="time" readonly />
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn-primary" onclick="submitTransaction()">Submit Transaction</button>
+          <button class="btn-secondary" onclick="resetForm()">Clear Form</button>
+          <button class="btn-secondary" onclick="seedSampleTransactions(25)">Add 25 Sample Sales</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Txn #</th>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+              <th>Cashier</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTableBody"></tbody>
+        </table>
+      </section>
+
+      <aside class="card">
+        <h2>Daily MIS Report</h2>
+        <p class="small">Automatically updates from transactions entered in this session.</p>
+
+        <div class="summary">
+          <div class="metric">
+            <div class="metric-label">Total Sales</div>
+            <div class="metric-value" id="metricSales">$0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Transactions</div>
+            <div class="metric-value" id="metricTransactions">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Units Sold</div>
+            <div class="metric-value" id="metricUnits">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Top Product</div>
+            <div class="metric-value" id="metricTopProduct" style="font-size:18px;">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Top Cashier</div>
+            <div class="metric-value" id="metricTopCashier" style="font-size:18px;">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Average Sale</div>
+            <div class="metric-value" id="metricAverage">$0.00</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:18px;">Product Performance</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Units</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="productReportBody"></tbody>
+        </table>
+
+        <h3 style="margin-top:18px;">Staff Performance</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Cashier</th>
+              <th>Transactions</th>
+              <th>Sales</th>
+            </tr>
+          </thead>
+          <tbody id="staffReportBody"></tbody>
+        </table>
+
+        <div class="footer-note">
+          To save directly to Google Sheets, paste your deployed Apps Script Web App URL in the <strong>APPS_SCRIPT_URL</strong> constant in the code.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby6ZCeP_9EGnv0OzeX8kKTZbFTg63h7ERq9okTBI1YsGiDrrCcEKSJ5b1DYpd-rXA2Y/exec";
+
+    const inventory = [
+      { itemCode: "ITM001", itemNumber: "1001", description: "Rice 5kg", price: 3200 },
+      { itemCode: "ITM002", itemNumber: "1002", description: "Cooking Oil 1L", price: 1450 },
+      { itemCode: "ITM003", itemNumber: "1003", description: "Sugar 1kg", price: 380 },
+      { itemCode: "ITM004", itemNumber: "1004", description: "Flour 1kg", price: 340 },
+      { itemCode: "ITM005", itemNumber: "1005", description: "Milk Powder 400g", price: 980 },
+      { itemCode: "ITM006", itemNumber: "1006", description: "Soap Bar", price: 220 },
+      { itemCode: "ITM007", itemNumber: "1007", description: "Toilet Tissue Pack", price: 760 },
+      { itemCode: "ITM008", itemNumber: "1008", description: "Canned Tuna", price: 540 },
+      { itemCode: "ITM009", itemNumber: "1009", description: "Bottled Water", price: 180 },
+      { itemCode: "ITM010", itemNumber: "1010", description: "Juice 1L", price: 650 }
+    ];
+
+    const state = {
+      transactions: []
+    };
+
+    function currency(value) {
+      return `$${Number(value || 0).toFixed(2)}`;
+    }
+
+    function nowParts() {
+      const now = new Date();
+      return {
+        date: now.toISOString().slice(0, 10),
+        time: now.toLocaleTimeString(),
+        iso: now.toISOString()
+      };
+    }
+
+    function generateTransactionNo() {
+      return `TXN-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
+    }
+
+    function fillDateTime() {
+      const n = nowParts();
+      document.getElementById("date").value = n.date;
+      document.getElementById("time").value = n.time;
+      document.getElementById("transactionNo").value = generateTransactionNo();
+    }
+
+    function populateItems() {
+      const select = document.getElementById("itemSelect");
+      select.innerHTML = inventory.map((item, idx) =>
+        `<option value="${idx}">${item.description} - ${currency(item.price)}</option>`
+      ).join("");
+      syncSelectedItem();
+    }
+
+    function syncSelectedItem() {
+      const idx = Number(document.getElementById("itemSelect").value || 0);
+      const item = inventory[idx];
+      document.getElementById("itemCode").value = item.itemCode;
+      document.getElementById("itemNumber").value = item.itemNumber;
+      document.getElementById("description").value = item.description;
+      document.getElementById("price").value = item.price.toFixed(2);
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const qty = Number(document.getElementById("quantity").value || 0);
+      const price = Number(document.getElementById("price").value || 0);
+      document.getElementById("total").value = (qty * price).toFixed(2);
+    }
+
+    function setStatus(message, type = "success") {
+      const el = document.getElementById("status");
+      el.className = `status ${type}`;
+      el.textContent = message;
+    }
+
+    function renderTransactions() {
+      const body = document.getElementById("transactionTableBody");
+      body.innerHTML = state.transactions.slice().reverse().map(txn => `
+        <tr>
+          <td>${txn.transactionNumber}</td>
+          <td>${txn.description}</td>
+          <td>${txn.quantity}</td>
+          <td>${currency(txn.price)}</td>
+          <td>${currency(txn.total)}</td>
+          <td>${txn.cashier}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMIS() {
+      const txns = state.transactions;
+      const totalSales = txns.reduce((sum, t) => sum + Number(t.total), 0);
+      const totalUnits = txns.reduce((sum, t) => sum + Number(t.quantity), 0);
+      const averageSale = txns.length ? totalSales / txns.length : 0;
+
+      const productMap = {};
+      const staffMap = {};
+
+      txns.forEach(t => {
+        if (!productMap[t.description]) {
+          productMap[t.description] = { units: 0, revenue: 0 };
+        }
+        productMap[t.description].units += Number(t.quantity);
+        productMap[t.description].revenue += Number(t.total);
+
+        if (!staffMap[t.cashier]) {
+          staffMap[t.cashier] = { transactions: 0, sales: 0 };
+        }
+        staffMap[t.cashier].transactions += 1;
+        staffMap[t.cashier].sales += Number(t.total);
+      });
+
+      const productRows = Object.entries(productMap)
+        .sort((a, b) => b[1].revenue - a[1].revenue);
+      const staffRows = Object.entries(staffMap)
+        .sort((a, b) => b[1].sales - a[1].sales);
+
+      document.getElementById("metricSales").textContent = currency(totalSales);
+      document.getElementById("metricTransactions").textContent = txns.length;
+      document.getElementById("metricUnits").textContent = totalUnits;
+      document.getElementById("metricTopProduct").textContent = productRows[0]?.[0] || "—";
+      document.getElementById("metricTopCashier").textContent = staffRows[0]?.[0] || "—";
+      document.getElementById("metricAverage").textContent = currency(averageSale);
+
+      document.getElementById("productReportBody").innerHTML = productRows.map(([name, data]) => `
+        <tr>
+          <td>${name}</td>
+          <td>${data.units}</td>
+          <td>${currency(data.revenue)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3">No transactions yet.</td></tr>`;
+
+      document.getElementById("staffReportBody").innerHTML = staffRows.map(([name, data]) => `
+        <tr>
+          <td>${name}</td>
+          <td>${data.transactions}</td>
+          <td>${currency(data.sales)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3">No transactions yet.</td></tr>`;
+    }
+
+    function buildTransactionPayload(overrides = {}) {
+      const itemIndex = Number(document.getElementById("itemSelect").value || 0);
+      const item = inventory[itemIndex];
+      const time = nowParts();
+      return {
+        businessName: "SmartMart Grocery Store",
+        transactionNumber: overrides.transactionNumber || document.getElementById("transactionNo").value,
+        date: overrides.date || time.date,
+        time: overrides.time || time.time,
+        timestampISO: time.iso,
+        cashier: overrides.cashier || document.getElementById("cashier").value.trim(),
+        itemCode: overrides.itemCode || item.itemCode,
+        itemNumber: overrides.itemNumber || item.itemNumber,
+        description: overrides.description || item.description,
+        quantity: Number(overrides.quantity ?? document.getElementById("quantity").value),
+        price: Number(overrides.price ?? item.price),
+        total: Number(overrides.total ?? document.getElementById("total").value)
+      };
+    }
+
+    async function submitTransaction() {
+      const payload = buildTransactionPayload();
+      if (!payload.cashier) {
+        setStatus("Please enter the cashier or staff name.", "error");
+        return;
+      }
+      if (!payload.quantity || payload.quantity < 1) {
+        setStatus("Quantity must be at least 1.", "error");
+        return;
+      }
+
+      state.transactions.push(payload);
+      renderTransactions();
+      renderMIS();
+
+      let savedRemotely = false;
+      if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+        try {
+          const response = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const result = await response.json();
+          savedRemotely = result.success;
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      if (savedRemotely) {
+        setStatus("Transaction submitted and saved to Google Sheets.", "success");
+      } else {
+        setStatus("Transaction recorded in the app. Add your Apps Script URL to also save to Google Sheets.", "warning");
+      }
+
+      resetForm(true);
+    }
+
+    function resetForm(keepCashier = false) {
+      if (!keepCashier) document.getElementById("cashier").value = "";
+      document.getElementById("quantity").value = 1;
+      document.getElementById("itemSelect").value = 0;
+      syncSelectedItem();
+      fillDateTime();
+    }
+
+    function seedSampleTransactions(count = 25) {
+      const staff = ["Alicia Smith", "John Daniels", "Maya Jordan", "Ravi Persaud"];
+      for (let i = 0; i < count; i++) {
+        const item = inventory[Math.floor(Math.random() * inventory.length)];
+        const qty = Math.floor(Math.random() * 5) + 1;
+        const cashier = staff[Math.floor(Math.random() * staff.length)];
+        const payload = buildTransactionPayload({
+          transactionNumber: generateTransactionNo(),
+          cashier,
+          itemCode: item.itemCode,
+          itemNumber: item.itemNumber,
+          description: item.description,
+          quantity: qty,
+          price: item.price,
+          total: qty * item.price
+        });
+        state.transactions.push(payload);
+      }
+      renderTransactions();
+      renderMIS();
+      setStatus(`${count} sample transactions added for testing.`, "success");
+      resetForm(true);
+    }
+
+    document.getElementById("itemSelect").addEventListener("change", syncSelectedItem);
+    document.getElementById("quantity").addEventListener("input", updateTotal);
+
+    populateItems();
+    fillDateTime();
+    renderTransactions();
+    renderMIS();
+  </script>
+</body>
+</html>
